@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Anton', sans-serif;
+  --font-body: 'Work Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --color-paper: #F3EEE3;
+  --color-ink: #201C16;
+  --color-forest: #2B3A2E;
+  --color-forest-light: #3E5443;
+  --color-rust: #A23E2B;
+  --color-rust-light: #C25438;
+  --color-denim: #37536B;
+  --color-khaki: #C9BC9C;
+  --color-line: #D8D0BC;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.stamp {
+  border: 3px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  transform: rotate(-8deg);
+  box-shadow: 0 0 0 3px var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+::selection {
+  background: var(--color-rust);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rust);
+  outline-offset: 2px;
+}

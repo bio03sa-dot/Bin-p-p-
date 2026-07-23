@@ -1,0 +1,48 @@
+export const CATEGORIES = ['Chemiz', 'Pantalon', 'Chosèt', 'Aksèswa']
+
+export const seedProducts = [
+  {
+    id: 'p1',
+    name: 'Chemiz Denim Klasik',
+    category: 'Chemiz',
+    price: 850,
+    compareAt: 1200,
+    stock: 6,
+    images: [],
+    description: 'Chemiz denim pèpè bon kalite, byen tcheke pyès pa pyès anvan nou mete l sou sit la.',
+    featured: true,
+  },
+  {
+    id: 'p2',
+    name: 'Pantalon Cargo Militè',
+    category: 'Pantalon',
+    price: 950,
+    compareAt: 1500,
+    stock: 0,
+    images: [],
+    description: 'Pantalon cargo rezistan, plizyè pòch, estil ijenn.',
+    featured: true,
+  },
+  {
+    id: 'p3',
+    name: 'Chosèt Pak (3 Pè)',
+    category: 'Chosèt',
+    price: 250,
+    compareAt: null,
+    stock: 20,
+    images: [],
+    description: 'Pak 3 pè chosèt koton dwa, konfòtab pou chak jou.',
+    featured: false,
+  },
+  {
+    id: 'p4',
+    name: 'Kaskèt Vintaj',
+    category: 'Aksèswa',
+    price: 400,
+    compareAt: 600,
+    stock: 3,
+    images: [],
+    description: 'Kaskèt vintaj, estil klasik ki mache ak tout style.',
+    featured: true,
+  },
+]
