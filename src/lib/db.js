@@ -1,30 +1,44 @@
 import { supabase } from './supabaseClient'
 
 // ---------- Helpers ----------
+function slugify(name) {
+  return (
+    name
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') +
+    '-' +
+    Math.random().toString(36).slice(2, 7)
+  )
+}
+
 function mapProductFromDb(p) {
   return {
     id: p.id,
     name: p.name,
     category: p.category,
     price: Number(p.price),
-    compareAt: p.compare_at !== null ? Number(p.compare_at) : null,
+    compareAt: p.compare_at_price !== null ? Number(p.compare_at_price) : null,
     stock: p.stock,
     images: p.images || [],
     description: p.description || '',
-    featured: p.featured,
+    featured: !!p.is_featured,
   }
 }
 
 function mapProductToDb(p) {
   return {
     name: p.name,
+    slug: p.slug || slugify(p.name || 'pwodwi'),
     category: p.category,
     price: p.price,
-    compare_at: p.compareAt,
+    compare_at_price: p.compareAt,
     stock: p.stock,
     images: p.images || [],
     description: p.description || '',
-    featured: !!p.featured,
+    is_featured: !!p.featured,
   }
 }
 
@@ -60,7 +74,7 @@ export async function decrementStock(id, qty) {
   if (updateError) throw updateError
 }
 
-// Rete koute chanjman an tan reyèl sou pwodwi yo (egzanp: stòk ki chanje sou yon lòt aparèy)
+// Rete koute chanjman an tan reyèl sou pwodwi yo
 export function subscribeToProducts(onChange) {
   const channel = supabase
     .channel('products-changes')
@@ -69,27 +83,71 @@ export function subscribeToProducts(onChange) {
   return () => supabase.removeChannel(channel)
 }
 
-// ---------- Orders ----------
+// ---------- Orders (orders + order_items, de tab separe) ----------
 export async function getOrders() {
-  const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false })
+  const { data: orders, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false })
   if (error) throw error
-  return data
+
+  const orderIds = orders.map((o) => o.id)
+  let itemsByOrder = {}
+  if (orderIds.length) {
+    const { data: items, error: itemsError } = await supabase.from('order_items').select('*').in('order_id', orderIds)
+    if (itemsError) throw itemsError
+    items.forEach((it) => {
+      if (!itemsByOrder[it.order_id]) itemsByOrder[it.order_id] = []
+      itemsByOrder[it.order_id].push(it)
+    })
+  }
+
+  return orders.map((o) => ({
+    id: o.id,
+    customer: { name: o.customer_name, phone: o.customer_phone, address: o.customer_address },
+    method: o.payment_method,
+    status: o.status,
+    total: Number(o.total),
+    createdAt: o.created_at,
+    items: (itemsByOrder[o.id] || []).map((it) => ({
+      productId: it.product_id,
+      name: it.product_name,
+      price: Number(it.unit_price),
+      qty: it.quantity,
+    })),
+  }))
 }
 
 export async function addOrder(order) {
-  const { data, error } = await supabase
+  const { data: inserted, error } = await supabase
     .from('orders')
     .insert({
-      customer: order.customer,
-      method: order.method,
-      items: order.items,
-      total: order.total,
+      customer_name: order.customer.name,
+      customer_phone: order.customer.phone,
+      customer_address: order.customer.address,
+      payment_method: order.method,
       status: 'Annatant',
+      total: order.total,
     })
     .select()
     .single()
   if (error) throw error
-  return data
+
+  const itemRows = order.items.map((item) => ({
+    order_id: inserted.id,
+    product_id: item.id,
+    product_name: item.name,
+    unit_price: item.price,
+    quantity: item.qty,
+  }))
+  const { error: itemsError } = await supabase.from('order_items').insert(itemRows)
+  if (itemsError) throw itemsError
+
+  return {
+    id: inserted.id,
+    customer: order.customer,
+    method: order.method,
+    items: order.items,
+    total: order.total,
+    status: 'Annatant',
+  }
 }
 
 export async function updateOrderStatus(orderId, status) {

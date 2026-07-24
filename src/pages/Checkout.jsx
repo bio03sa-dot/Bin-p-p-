@@ -27,15 +27,26 @@ export default function Checkout({ cart, products, settings, onPlaceOrder }) {
     setForm((f) => ({ ...f, [field]: value }))
   }
 
-  function handleSubmit(e) {
+  const [placing, setPlacing] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+
+  async function handleSubmit(e) {
     e.preventDefault()
-    const order = onPlaceOrder({
-      customer: form,
-      method,
-      items: items.map(({ product, qty }) => ({ id: product.id, name: product.name, price: product.price, qty })),
-      total,
-    })
-    setPlacedOrder(order)
+    setSubmitError('')
+    setPlacing(true)
+    try {
+      const order = await onPlaceOrder({
+        customer: form,
+        method,
+        items: items.map(({ product, qty }) => ({ id: product.id, name: product.name, price: product.price, qty })),
+        total,
+      })
+      setPlacedOrder(order)
+    } catch (err) {
+      setSubmitError(err.message || 'Erè pandan n ap anrejistre kòmand la.')
+    } finally {
+      setPlacing(false)
+    }
   }
 
   if (placedOrder) {
@@ -136,11 +147,13 @@ export default function Checkout({ cart, products, settings, onPlaceOrder }) {
           ))}
         </div>
 
+        {submitError && <p className="text-rust text-sm">{submitError}</p>}
         <button
           type="submit"
-          className="mt-4 bg-rust text-paper font-semibold py-3 rounded-full hover:bg-rust-light transition-colors"
+          disabled={placing}
+          className="mt-4 bg-rust text-paper font-semibold py-3 rounded-full hover:bg-rust-light transition-colors disabled:opacity-60"
         >
-          Konfime Kòmand — {total} G
+          {placing ? 'Ap anrejistre...' : `Konfime Kòmand — ${total} G`}
         </button>
       </form>
 
