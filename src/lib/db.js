@@ -116,22 +116,21 @@ export async function getOrders() {
 }
 
 export async function addOrder(order) {
-  const { data: inserted, error } = await supabase
-    .from('orders')
-    .insert({
-      customer_name: order.customer.name,
-      customer_phone: order.customer.phone,
-      customer_address: order.customer.address,
-      payment_method: order.method,
-      status: 'annatant',
-      total: order.total,
-    })
-    .select()
-    .single()
+  const orderId = crypto.randomUUID()
+
+  const { error } = await supabase.from('orders').insert({
+    id: orderId,
+    customer_name: order.customer.name,
+    customer_phone: order.customer.phone,
+    customer_address: order.customer.address,
+    payment_method: order.method,
+    status: 'annatant',
+    total: order.total,
+  })
   if (error) throw error
 
   const itemRows = order.items.map((item) => ({
-    order_id: inserted.id,
+    order_id: orderId,
     product_id: item.id,
     product_name: item.name,
     unit_price: item.price,
@@ -141,7 +140,7 @@ export async function addOrder(order) {
   if (itemsError) throw itemsError
 
   return {
-    id: inserted.id,
+    id: orderId,
     customer: order.customer,
     method: order.method,
     items: order.items,
