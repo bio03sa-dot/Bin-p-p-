@@ -49,17 +49,22 @@ export default function AdminDashboard({
   }
 
   async function handleImageUpload(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const files = Array.from(e.target.files || [])
+    if (!files.length) return
     setUploading(true)
     try {
-      const url = await uploadProductImage(file)
-      setEditing((p) => ({ ...p, images: [url] }))
+      const urls = await Promise.all(files.map((file) => uploadProductImage(file)))
+      setEditing((p) => ({ ...p, images: [...(p.images || []), ...urls] }))
     } catch (err) {
       alert('Erè pandan upload foto a: ' + err.message)
     } finally {
       setUploading(false)
+      e.target.value = ''
     }
+  }
+
+  function handleRemoveImage(index) {
+    setEditing((p) => ({ ...p, images: p.images.filter((_, i) => i !== index) }))
   }
 
   async function handleProductSubmit(e) {
@@ -207,11 +212,24 @@ export default function AdminDashboard({
                   onChange={(e) => setEditing({ ...editing, description: e.target.value })}
                   className="border border-line rounded-lg px-3 py-2 min-h-20"
                 />
-                <label className="text-sm text-ink/60">Foto pwodwi</label>
-                <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
-                {uploading && <p className="text-xs text-ink/50">Ap voye foto a...</p>}
-                {editing.images?.[0] && (
-                  <img src={editing.images[0]} alt="" className="w-24 h-24 object-cover rounded-lg" />
+                <label className="text-sm text-ink/60">Foto pwodwi (ou ka chwazi plizyè)</label>
+                <input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} />
+                {uploading && <p className="text-xs text-ink/50">Ap voye foto yo...</p>}
+                {editing.images?.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {editing.images.map((img, i) => (
+                      <div key={i} className="relative w-20 h-20">
+                        <img src={img} alt="" className="w-full h-full object-cover rounded-lg" />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(i)}
+                          className="absolute -top-2 -right-2 w-6 h-6 bg-rust text-paper rounded-full text-xs flex items-center justify-center"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 )}
                 <label className="flex items-center gap-2 text-sm">
                   <input
