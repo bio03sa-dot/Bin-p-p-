@@ -123,7 +123,7 @@ export async function addOrder(order) {
       customer_phone: order.customer.phone,
       customer_address: order.customer.address,
       payment_method: order.method,
-      status: 'Annatant',
+      status: 'annatant',
       total: order.total,
     })
     .select()
@@ -146,7 +146,7 @@ export async function addOrder(order) {
     method: order.method,
     items: order.items,
     total: order.total,
-    status: 'Annatant',
+    status: 'annatant',
   }
 }
 

@@ -3,7 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { CATEGORIES } from '../lib/seedData'
 import { uploadProductImage } from '../lib/db'
 
-const ORDER_STATUSES = ['Annatant', 'Konfime', 'Ann wout', 'Livre', 'Anile']
+const ORDER_STATUSES = [
+  { value: 'annatant', label: 'Annatant' },
+  { value: 'konfime', label: 'Konfime' },
+  { value: 'ap_livre', label: 'Ap Livre' },
+  { value: 'livre', label: 'Livre' },
+  { value: 'anile', label: 'Anile' },
+]
 
 const emptyProduct = {
   id: '',
@@ -261,7 +267,7 @@ export default function AdminDashboard({
                         onChange={(e) => onUpdateOrderStatus(o.id, e.target.value)}
                         className="border border-line rounded-lg px-2 py-1 text-xs"
                       >
-                        {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                        {ORDER_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
                     </td>
                   </tr>
