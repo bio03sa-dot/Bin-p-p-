@@ -30,6 +30,7 @@ export default function AdminDashboard({
   onSaveProduct,
   onDeleteProduct,
   onUpdateOrderStatus,
+  onDeleteOrder,
   onSaveSettings,
   onLogout,
 }) {
@@ -267,6 +268,7 @@ export default function AdminDashboard({
                   <th className="py-2 pr-4">Total</th>
                   <th className="py-2 pr-4">Metòd</th>
                   <th className="py-2 pr-4">Estati</th>
+                  <th className="py-2 pr-4">Aksyon</th>
                 </tr>
               </thead>
               <tbody>
@@ -287,6 +289,16 @@ export default function AdminDashboard({
                       >
                         {ORDER_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
+                    </td>
+                    <td className="py-2 pr-4">
+                      <button
+                        onClick={() => {
+                          if (confirm(`Efase kòmand sa a nèt? Sa pa gen retou.`)) onDeleteOrder(o.id)
+                        }}
+                        className="text-rust text-xs underline"
+                      >
+                        Efase
+                      </button>
                     </td>
                   </tr>
                 ))}

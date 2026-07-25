@@ -154,6 +154,11 @@ export async function updateOrderStatus(orderId, status) {
   if (error) throw error
 }
 
+export async function deleteOrder(orderId) {
+  const { error } = await supabase.from('orders').delete().eq('id', orderId)
+  if (error) throw error
+}
+
 // ---------- Settings ----------
 export async function getSettings() {
   const { data, error } = await supabase.from('settings').select('*').eq('id', 1).single()

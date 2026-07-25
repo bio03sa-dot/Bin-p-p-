@@ -112,6 +112,11 @@ export default function App() {
     setOrders(await db.getOrders())
   }
 
+  async function handleDeleteOrder(orderId) {
+    await db.deleteOrder(orderId)
+    setOrders(await db.getOrders())
+  }
+
   async function handleSaveSettings(newSettings) {
     await db.saveSettings(newSettings)
     setSettings(newSettings)
@@ -163,6 +168,7 @@ export default function App() {
                   onSaveProduct={handleSaveProduct}
                   onDeleteProduct={handleDeleteProduct}
                   onUpdateOrderStatus={handleUpdateOrderStatus}
+                  onDeleteOrder={handleDeleteOrder}
                   onSaveSettings={handleSaveSettings}
                   onLogout={handleLogout}
                 />
